@@ -1,0 +1,21 @@
+# dataset / cache
+data/
+__pycache__/
+*.pyc
+
+# run outputs
+log_*
+save_*/
+checkpoints/
+runs/
+
+# (선택) 모델 파일은 기본적으로 무시
+*.th
+*.pt
+*.pth
+
+# (예외) 하지만 pretrained 폴더의 모델은 추적
+!pretrained_models/
+!pretrained_models/*.th
+!pretrained_models/*.pt
+!pretrained_models/*.pth

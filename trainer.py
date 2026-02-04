@@ -11,8 +11,8 @@ import torch.optim
 import torch.utils.data
 import torchvision.transforms as transforms
 import torchvision.datasets as datasets
-import resnet
-
+import resnet # from resnet.py
+# 실행할 model name들을 모아서 출력 담당 
 model_names = sorted(name for name in resnet.__dict__
     if name.islower() and not name.startswith("__")
                      and name.startswith("resnet")
@@ -24,17 +24,17 @@ parser = argparse.ArgumentParser(description='Propert ResNets for CIFAR10 in pyt
 parser.add_argument('--arch', '-a', metavar='ARCH', default='resnet32',
                     choices=model_names,
                     help='model architecture: ' + ' | '.join(model_names) +
-                    ' (default: resnet32)')
+                    ' (default: resnet32)') # 어떤 model 쓸건지 (base는 32) 
 parser.add_argument('-j', '--workers', default=4, type=int, metavar='N',
                     help='number of data loading workers (default: 4)')
 parser.add_argument('--epochs', default=200, type=int, metavar='N',
-                    help='number of total epochs to run')
+                    help='number of total epochs to run') # epoch 
 parser.add_argument('--start-epoch', default=0, type=int, metavar='N',
                     help='manual epoch number (useful on restarts)')
 parser.add_argument('-b', '--batch-size', default=128, type=int,
-                    metavar='N', help='mini-batch size (default: 128)')
+                    metavar='N', help='mini-batch size (default: 128)') # batch size 
 parser.add_argument('--lr', '--learning-rate', default=0.1, type=float,
-                    metavar='LR', help='initial learning rate')
+                    metavar='LR', help='initial learning rate') # lr 
 parser.add_argument('--momentum', default=0.9, type=float, metavar='M',
                     help='momentum')
 parser.add_argument('--weight-decay', '--wd', default=1e-4, type=float,
@@ -63,11 +63,11 @@ def main():
     args = parser.parse_args()
 
 
-    # Check the save_dir exists or not
+    # Check the save_dir exists or not -> 저장 dir 생성 
     if not os.path.exists(args.save_dir):
         os.makedirs(args.save_dir)
 
-    model = torch.nn.DataParallel(resnet.__dict__[args.arch]())
+    model = torch.nn.DataParallel(resnet.__dict__[args.arch]()) # model architecture 선택
     model.cuda()
 
     # optionally resume from a checkpoint
@@ -79,7 +79,7 @@ def main():
             best_prec1 = checkpoint['best_prec1']
             model.load_state_dict(checkpoint['state_dict'])
             print("=> loaded checkpoint '{}' (epoch {})"
-                  .format(args.evaluate, checkpoint['epoch']))
+                  .format(args.evaluate, checkpoint['epoch'])) # args.evaluate이 아니라 args.resume? 
         else:
             print("=> no checkpoint found at '{}'".format(args.resume))
 
@@ -87,7 +87,7 @@ def main():
 
     normalize = transforms.Normalize(mean=[0.485, 0.456, 0.406],
                                      std=[0.229, 0.224, 0.225])
-
+    # data loader
     train_loader = torch.utils.data.DataLoader(
         datasets.CIFAR10(root='./data', train=True, transform=transforms.Compose([
             transforms.RandomHorizontalFlip(),
@@ -130,7 +130,7 @@ def main():
     if args.evaluate:
         validate(val_loader, model, criterion)
         return
-
+    # train loop 
     for epoch in range(args.start_epoch, args.epochs):
 
         # train for one epoch
@@ -157,7 +157,7 @@ def main():
             'best_prec1': best_prec1,
         }, is_best, filename=os.path.join(args.save_dir, 'model.th'))
 
-
+# train function 
 def train(train_loader, model, criterion, optimizer, epoch):
     """
         Run one train epoch
@@ -285,7 +285,7 @@ class AverageMeter(object):
         self.count += n
         self.avg = self.sum / self.count
 
-
+# accuracy about test set 
 def accuracy(output, target, topk=(1,)):
     """Computes the precision@k for the specified values of k"""
     maxk = max(topk)
